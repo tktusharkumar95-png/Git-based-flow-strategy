@@ -53,9 +53,12 @@ vnets = {
 }
 ```
 
-The environment files also define `subnets`, `nics`, and `vms` maps. Replace
-each `admin_ssh_public_key` placeholder with your SSH public key. The three
-environments use different, non-overlapping VNet address spaces.
+The environment files also define `subnets`, `nics`, and `vms` maps. Set the
+VM password using the sensitive `TF_VAR_admin_password` environment variable;
+do not store it in a `.tfvars` file. The three environments use different,
+non-overlapping VNet address spaces. The VM module runs an Azure Custom Script
+extension after each Linux VM is created to install and enable Nginx. A pipeline
+that runs `terraform apply` will therefore trigger the installation.
 
 Authenticate to Azure and set the subscription outside the tfvars file:
 
