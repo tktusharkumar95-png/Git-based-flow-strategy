@@ -35,12 +35,14 @@ nics = {
 
 vms = {
   main = {
-    name                    = "vm-gfs-dev-krc-001"
-    resource_group_name     = "rg-gfs-dev-krc-001"
-    location                = "koreacentral"
-    size                    = "Standard_B2s"
-    admin_ssh_public_key    = "REPLACE_WITH_YOUR_SSH_PUBLIC_KEY"
-    nic_name                = "nic-gfs-dev-krc-001"
-    nic_resource_group_name = "rg-gfs-dev-krc-001"
+    name                            = "vm-gfs-dev-krc-001"
+    resource_group_name             = "rg-gfs-dev-krc-001"
+    location                        = "koreacentral"
+    size                            = "Standard_B2s"
+    admin_username                  = "admintushar"
+    admin_password                  = "Tushar@12345"
+    nic_name                        = "nic-gfs-dev-krc-001"
+    disable_password_authentication = false
+    nic_resource_group_name         = "rg-gfs-dev-krc-001"
   }
 }
