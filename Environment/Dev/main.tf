@@ -4,11 +4,13 @@ module "resource_group" {
 }
 
 module "vnet" {
+  depends_on = [module.resource_group]
   source = "../../Modules/azurerm_vnet"
   vnets  = var.vnets
 }
 
 module "subnet" {
+  depends_on = [module.vnet]
   source  = "../../Modules/azurerm_subnet"
   subnets = var.subnets
 }
