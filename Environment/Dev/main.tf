@@ -26,8 +26,7 @@ module "network_interface" {
 }
 
 module "vm" {
-  source         = "../../Modules/Azurerm_vm"
-  depends_on     = [module.network_interface]
-  admin_password = var.admin_password
-  vms            = var.vms
+  source     = "../../Modules/Azurerm_vm"
+  depends_on = [module.network_interface]
+  vms        = var.vms
 }
