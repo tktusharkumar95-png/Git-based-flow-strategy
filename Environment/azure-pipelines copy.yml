@@ -2,37 +2,161 @@ trigger: none
 
 parameters:
   - name: environment
-    displayName: Select Environment
+    displayName: "Select Environment"
     type: string
-    default: Dev
+    default: "Dev"
     values:
       - Dev
       - QA
       - Prod
+      - All
 
-pool:
-  name: TusharPool # Apne ADO agent pool ka naam yahan daalein
+  - name: action
+    displayName: "Terraform Action"
+    type: string
+    default: "validate"
+    values:
+      - validate
+      - plan
+      - apply
+
+variables:
+  - name: agentPool
+    value: "TusharPool"
+  - name: serviceConnection
+    value: "tk-sc-azure-dev"
 
 stages:
-  - stage: Terraform_Validation
-    displayName: Terraform Validation
-    jobs:
-      - job: Validate
-        displayName: Validate Terraform Code
-        steps:
-          - checkout: self
+  - ${{ if or(eq(parameters.environment, 'Dev'), eq(parameters.environment, 'All')) }}:
+    - stage: Stage_Dev
+      displayName: "Dev - ${{ parameters.action }}"
+      jobs:
+        - job: Job_Dev
+          pool:
+            name: $(agentPool)
+          steps:
+            - checkout: self
 
-          - task: PowerShell@2
-            displayName: Terraform Init and Validate
-            inputs:
-              targetType: inline
-              script: |
-                Set-StrictMode -Version Latest
-                $ErrorActionPreference = "Stop"
+            - ${{ if eq(parameters.action, 'validate') }}:
+              - task: PowerShell@2
+                displayName: "Terraform Init & Validate (Dev)"
+                inputs:
+                  targetType: inline
+                  script: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
 
-                Write-Host "Selected Environment: ${{ parameters.environment }}"
-                Write-Host "Terraform validation starting..."
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/Dev"
+                    terraform init -backend=false -input=false
+                    terraform validate
 
-                Set-Location "Environment/${{ parameters.environment }}"
-                terraform init -backend=false
-                terraform validate
+            - ${{ if ne(parameters.action, 'validate') }}:
+              - task: AzureCLI@2
+                displayName: "Terraform ${{ parameters.action }} (Dev)"
+                inputs:
+                  azureSubscription: "$(serviceConnection)"
+                  scriptType: "ps"
+                  scriptLocation: "inlineScript"
+                  inlineScript: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
+
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/Dev"
+                    terraform init -input=false
+                    terraform validate
+
+                    if ("${{ parameters.action }}" -eq "plan") {
+                      terraform plan -var-file="terraform.tfvars" -input=false
+                    }
+                    elseif ("${{ parameters.action }}" -eq "apply") {
+                      terraform apply -var-file="terraform.tfvars" -auto-approve -input=false
+                    }
+
+  - ${{ if or(eq(parameters.environment, 'QA'), eq(parameters.environment, 'All')) }}:
+    - stage: Stage_QA
+      displayName: "QA - ${{ parameters.action }}"
+      dependsOn: ${{ if eq(parameters.environment, 'All') }}:Stage_Dev
+      jobs:
+        - job: Job_QA
+          pool:
+            name: $(agentPool)
+          steps:
+            - checkout: self
+
+            - ${{ if eq(parameters.action, 'validate') }}:
+              - task: PowerShell@2
+                displayName: "Terraform Init & Validate (QA)"
+                inputs:
+                  targetType: inline
+                  script: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
+
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/QA"
+                    terraform init -backend=false -input=false
+                    terraform validate
+
+            - ${{ if ne(parameters.action, 'validate') }}:
+              - task: AzureCLI@2
+                displayName: "Terraform ${{ parameters.action }} (QA)"
+                inputs:
+                  azureSubscription: "$(serviceConnection)"
+                  scriptType: "ps"
+                  scriptLocation: "inlineScript"
+                  inlineScript: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
+
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/QA"
+                    terraform init -input=false
+                    terraform validate
+
+                    if ("${{ parameters.action }}" -eq "plan") {
+                      terraform plan -var-file="terraform.tfvars" -input=false
+                    }
+                    elseif ("${{ parameters.action }}" -eq "apply") {
+                      terraform apply -var-file="terraform.tfvars" -auto-approve -input=false
+                    }
+
+  - ${{ if or(eq(parameters.environment, 'Prod'), eq(parameters.environment, 'All')) }}:
+    - stage: Stage_Prod
+      displayName: "Prod - ${{ parameters.action }}"
+      dependsOn:
+        - ${{ if eq(parameters.environment, 'All') }}:Stage_QA
+      jobs:
+        - job: Job_Prod
+          pool:
+            name: $(agentPool)
+          steps:
+            - checkout: self
+
+            - ${{ if eq(parameters.action, 'validate') }}:
+              - task: PowerShell@2
+                displayName: "Terraform Init & Validate (Prod)"
+                inputs:
+                  targetType: inline
+                  script: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
+
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/Prod"
+                    terraform init -backend=false -input=false
+                    terraform validate
+
+            - ${{ if ne(parameters.action, 'validate') }}:
+              - task: AzureCLI@2
+                displayName: "Terraform ${{ parameters.action }} (Prod)"
+                inputs:
+                  azureSubscription: "$(serviceConnection)"
+                  scriptType: "ps"
+                  scriptLocation: "inlineScript"
+                  inlineScript: |
+                    Set-StrictMode -Version Latest
+                    $ErrorActionPreference = "Stop"
+
+                    Set-Location "$(System.DefaultWorkingDirectory)/Environment/Prod"
+                    terraform init -input=false
+                    terraform validate
+
+                    if ("${{ parameters.action }}" -eq "plan") {
+                      
