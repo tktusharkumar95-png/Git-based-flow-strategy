@@ -75,7 +75,8 @@ stages:
   - ${{ if or(eq(parameters.environment, 'QA'), eq(parameters.environment, 'All')) }}:
     - stage: Stage_QA
       displayName: "QA - ${{ parameters.action }}"
-      dependsOn: ${{ if eq(parameters.environment, 'All') }}:Stage_Dev
+      ${{ if eq(parameters.environment, 'All') }}:
+        dependsOn: Stage_Dev
       jobs:
         - job: Job_QA
           pool:
@@ -121,8 +122,8 @@ stages:
   - ${{ if or(eq(parameters.environment, 'Prod'), eq(parameters.environment, 'All')) }}:
     - stage: Stage_Prod
       displayName: "Prod - ${{ parameters.action }}"
-      dependsOn:
-        - ${{ if eq(parameters.environment, 'All') }}:Stage_QA
+      ${{ if eq(parameters.environment, 'All') }}:
+        dependsOn: Stage_QA
       jobs:
         - job: Job_Prod
           pool:
@@ -159,4 +160,8 @@ stages:
                     terraform validate
 
                     if ("${{ parameters.action }}" -eq "plan") {
-                      
+                      terraform plan -var-file="terraform.tfvars" -input=false
+                    }
+                    elseif ("${{ parameters.action }}" -eq "apply") {
+                      terraform apply -var-file="terraform.tfvars" -auto-approve -input=false
+                    }
