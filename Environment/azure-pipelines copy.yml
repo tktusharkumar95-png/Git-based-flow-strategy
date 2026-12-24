@@ -11,7 +11,7 @@ parameters:
       - Prod
 
 pool:
-  vmImage: ubuntu-latest
+  name: TusharPool # Apne ADO agent pool ka naam yahan daalein
 
 stages:
   - stage: Terraform_Validation
@@ -22,12 +22,17 @@ stages:
         steps:
           - checkout: self
 
-          - script: |
-              set -e
-              echo "Selected Environment: ${{ parameters.environment }}"
-              echo "Terraform validation starting..."
-
-              cd "Environment/${{ parameters.environment }}"
-              terraform init -backend=false
-              terraform validate
+          - task: PowerShell@2
             displayName: Terraform Init and Validate
+            inputs:
+              targetType: inline
+              script: |
+                Set-StrictMode -Version Latest
+                $ErrorActionPreference = "Stop"
+
+                Write-Host "Selected Environment: ${{ parameters.environment }}"
+                Write-Host "Terraform validation starting..."
+
+                Set-Location "Environment/${{ parameters.environment }}"
+                terraform init -backend=false
+                terraform validate
