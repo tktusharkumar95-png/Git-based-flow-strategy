@@ -65,3 +65,26 @@ vms = {
     version   = "latest"
   }
 }
+
+nsgs = {
+  main = {
+    name                = "nsg-gfs-dev-krc-001"
+    location            = "koreacentral"
+    resource_group_name = "rg-gfs-dev-krc-001"
+
+    security_rules = [
+      {
+        name                 = "Allow-SSH"
+        priority             = 100
+        destination_port     = "22"
+        source_address_prefix = "*"
+      },
+      {
+        name                 = "Allow-HTTP"
+        priority             = 110
+        destination_port     = "80"
+        source_address_prefix = "*"
+      }
+    ]
+  }
+}

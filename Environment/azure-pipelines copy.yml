@@ -1,0 +1,33 @@
+trigger: none
+
+parameters:
+  - name: environment
+    displayName: Select Environment
+    type: string
+    default: Dev
+    values:
+      - Dev
+      - QA
+      - Prod
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Terraform_Validation
+    displayName: Terraform Validation
+    jobs:
+      - job: Validate
+        displayName: Validate Terraform Code
+        steps:
+          - checkout: self
+
+          - script: |
+              set -e
+              echo "Selected Environment: ${{ parameters.environment }}"
+              echo "Terraform validation starting..."
+
+              cd "Environment/${{ parameters.environment }}"
+              terraform init -backend=false
+              terraform validate
+            displayName: Terraform Init and Validate
