@@ -47,7 +47,7 @@ vms = {
     name                    = "vm-gfs-prod-krc-001"
     resource_group_name     = "rg-gfs-prod-krc-001"
     location                = "koreacentral"
-    size                    = "Standard_B2s_v2"
+    size                    = "Standard_D2alds_v6"
     admin_username          = "admintushar"
     admin_password                  = "Tushar@1234"
     disable_password_authentication = false
@@ -59,8 +59,8 @@ vms = {
 
     # Source Image attributes (azurerm_linux_virtual_machine -> source_image_reference)
     publisher = "Canonical"
-    offer     = "0001-com-ubuntu-server-jammy"
-    sku       = "22_04-lts"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server" # x64 Gen2 ke liye
     version   = "latest"
   }
 }
